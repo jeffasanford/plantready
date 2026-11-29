@@ -1,0 +1,19 @@
+name: diag-dns
+on:
+  push:
+    branches: [diag-dns]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - run: sudo apt-get install -y -qq whois dnsutils >/dev/null 2>&1 || true
+      - run: |
+          echo "== NS =="; dig +short NS plantready.net
+          echo "== A apex =="; dig +short A plantready.net
+          echo "== CNAME www =="; dig +short CNAME www.plantready.net
+          echo "== A www =="; dig +short A www.plantready.net
+          echo "== NS via 8.8.8.8 =="; dig +short NS plantready.net @8.8.8.8
+          echo "== SOA status =="; dig plantready.net SOA | grep -E "status|SOA" | head -5
+          echo "== WHOIS =="; whois plantready.net | grep -iE "registrar:|registrar url|status|expir|creation|name server|registrant email|updated" | head -30
+          echo "== HTTP =="; curl -sS -o /dev/null -w "%{http_code} %{redirect_url}\n" --max-time 15 https://www.plantready.net/ || true
+          curl -sS -o /dev/null -w "%{http_code} %{redirect_url}\n" --max-time 15 https://plantready.net/ || true
