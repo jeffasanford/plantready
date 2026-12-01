@@ -18,6 +18,7 @@ const WHERE = {
 const SEARCH = {
   plant: { what: "operator", what_or: "process refinery chemical plant lng petrochemical field board gas", what_exclude: "forklift cnc machine truck excavator call center" },
   ta:    { what_or: "turnaround shutdown outage pipefitter boilermaker millwright scaffold insulator rigger", what_exclude: "retail restaurant nurse sales store" },
+  new:   { what_or: "operator trainee helper apprentice", what_exclude: "senior lead manager supervisor engineer retail restaurant nurse sales store pharmacy medical dental veterinary teacher customer" },
   dc:    { what: "data center", what_or: "technician facilities critical operations engineer electrician mechanical", what_exclude: "sales software developer analyst recruiter" }
 };
 

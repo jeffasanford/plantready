@@ -64,6 +64,17 @@ const TRACKS = {
     values: "stopping unsafe work, respecting permits and scaffold tags, verifying isolation, quality work the first time, showing up every shift, staying sharp on long rotations, and teamwork",
     cover: "craft and target position; name and home city; start date; travel range and willingness to work nights and 12s/7-on; each turnaround or construction job worked (site or plant type, rough dates, contractor, role, scope); regular employers and dates; safety tickets and badges (TWIC, local site safety card, OSHA 10/30, H2S, respirator fit test, confined space, crane or forklift cards, weld tests, union card if any); education"
   },
+  new: {
+    label: "entry-level plant and turnaround jobs (new to the industry, students, career changers)",
+    interviewer: "plant hiring manager who trains new operators and helpers",
+    resumeFor: "entry-level process plant or turnaround",
+    terms: "correct plant terms where the candidate actually has the training or experience (process technology, pumps, compressors, P&IDs, LOTO, permit-to-work, PPE, shift work)",
+    translate: "The candidate is new to the industry. Lead with training, certifications and transferable skills from school, the military or other jobs (safety, following procedures, shift work, mechanical work, reliability, teamwork). Phrase non-plant experience in ways plant hiring managers value, but never claim plant experience, units or equipment they didn't describe. Training on a simulator or in a lab is training, not field experience; label it that way.",
+    screener: "plant hiring manager interviewing entry-level operator trainees and turnaround helpers",
+    asker: "plant hiring manager interviewing an entry-level candidate with no plant experience",
+    values: "safety mindset, following procedures exactly, asking questions, reliability and attendance, willingness to work shifts and outdoors, honesty about mistakes, eagerness to learn, and teamwork",
+    cover: "target role (process operator trainee, turnaround helper, apprentice, I&E or maintenance trainee); name and city; school or training program (process technology, craft or apprenticeship program, expected graduation, labs or simulators, internships); each past job, including non-plant jobs (company, title, dates, what they did); military service if any; mechanical or hands-on experience; shift work and attendance; safety training and tickets (TWIC, local site safety card, OSHA 10/30, first aid/CPR, forklift); willingness to work nights, 12s and outdoors; education"
+  },
   dc: {
     label: "data center operations (critical facilities)",
     interviewer: "data center critical facilities manager who came up through plant operations",

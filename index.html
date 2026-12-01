@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>PlantReady · Resumes that speak plant</title>
-<meta name="description" content="Resume builder and interview practice for process operators, turnaround craft workers and data center technicians. Pick your region, answer a few questions, get a plant-ready resume.">
+<meta name="description" content="Resume builder and interview practice for process operators, turnaround craft workers, data center technicians and people new to the industry. Pick your region, answer a few questions, get a plant-ready resume.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%23E8650F'/%3E%3Ccircle cx='20' cy='20' r='7' fill='white'/%3E%3Ccircle cx='32' cy='20' r='2.4' fill='white'/%3E%3Ccircle cx='8' cy='20' r='2.4' fill='white'/%3E%3Ccircle cx='20' cy='32' r='2.4' fill='white'/%3E%3Ccircle cx='20' cy='8' r='2.4' fill='white'/%3E%3Ccircle cx='28.5' cy='28.5' r='2.4' fill='white'/%3E%3Ccircle cx='11.5' cy='11.5' r='2.4' fill='white'/%3E%3Ccircle cx='28.5' cy='11.5' r='2.4' fill='white'/%3E%3Ccircle cx='11.5' cy='28.5' r='2.4' fill='white'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@600;700;800&family=Work+Sans:wght@400;500;600;700&display=swap">
@@ -96,6 +96,7 @@ a.talent{font-weight:600;color:var(--accent-text)}
 .track{display:flex;gap:0;border:1.5px solid currentColor;border-radius:8px;overflow:hidden}
 .track button{border-radius:0;background:transparent;color:inherit;min-height:40px;font-size:14px;border:0;flex:1 1 auto;padding:6px 12px;line-height:1.2}
 .track button[aria-pressed="true"]{background:var(--panel);color:var(--ink)}
+@media (max-width:640px){.track{display:grid;grid-template-columns:1fr 1fr}.track button{min-height:48px;border-top:1px solid rgba(255,255,255,.25)}.track button:nth-child(-n+2){border-top:0}.track button:nth-child(odd){border-right:1px solid rgba(255,255,255,.25)}}
 .rnote{margin:0;font-size:14px;max-width:72ch;opacity:.92}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px;align-items:start}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;min-width:0}
@@ -379,7 +380,7 @@ body{font-size:16px}
   <section class="how" id="how" aria-labelledby="howtitle">
     <h2 id="howtitle">How it works</h2>
     <ol class="steps">
-      <li><span class="sicon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><b>1. Pick your area and the work you want.</b> Full-time plant jobs, turnarounds or data centers, from the Gulf Coast to the East and West Coasts.</li>
+      <li><span class="sicon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><b>1. Pick your area and the work you want.</b> Full-time plant jobs, turnarounds or data centers, or just getting started, from the Gulf Coast to the East and West Coasts.</li>
       <li><span class="sicon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H10l-6 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></span><b>2. Answer a few questions.</b> Your units, board or outside, permits, LOTO, outages, tickets. One at a time, in your own words.</li>
       <li><span class="sicon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M12.5 11v6M10 14.5l2.5 2.5 2.5-2.5"/></svg></span><b>3. Download, tailor and practice.</b> Get a PDF or Word resume, fit it to real postings, and rehearse the interview.</li>
     </ol>
@@ -455,6 +456,7 @@ body{font-size:16px}
           <button type="button" data-track="plant" aria-pressed="true">Full-time plant job</button>
           <button type="button" data-track="ta" aria-pressed="false">Turnarounds &amp; contract</button>
           <button type="button" data-track="dc" aria-pressed="false">Data centers</button>
+          <button type="button" data-track="new" aria-pressed="false">New to the industry</button>
         </div>
       </div>
     </div>
@@ -816,6 +818,39 @@ const BANKS={
   {c:"Logs",q:"What makes a good shift log entry, and why does it matter?"},
   {c:"Startup",q:"What's the most important thing to check before bringing a unit back online after a turnaround?"}
  ],
+
+ new:[
+  {c:"Motivation",q:"Why do you want to work in a plant, and what do you know about the job?"},
+  {c:"Shift work",q:"This job means rotating 12-hour shifts, nights, weekends and holidays. How would you handle that?"},
+  {c:"Safety",q:"Tell me about a time you noticed something unsafe at a job, at school or at home. What did you do?"},
+  {c:"Procedures",q:"Tell me about a time you had to follow instructions exactly, step by step. What happened?"},
+  {c:"Stop work",q:"If a senior operator told you to skip a step in a procedure, what would you do?"},
+  {c:"Learning",q:"Tell me about something hard you had to learn quickly. How did you do it?"},
+  {c:"Training",q:"What did you learn in your training or classes that you think will help you most on the job?"},
+  {c:"Basics",q:"In your own words, what does a pump do, and what would you look for if one sounded wrong?"},
+  {c:"Basics",q:"What does lockout/tagout mean, and why does it matter?"},
+  {c:"Basics",q:"What is a work permit for, and why would a plant use them?"},
+  {c:"Teamwork",q:"Tell me about a time you worked on a team to get something done. What was your part?"},
+  {c:"Conflict",q:"Tell me about a time you disagreed with a coworker, teammate or classmate. How did you handle it?"},
+  {c:"Reliability",q:"How would your last boss or instructor describe your attendance and showing up on time?"},
+  {c:"Mistakes",q:"Tell me about a mistake you made and what you did about it."},
+  {c:"Communication",q:"How would you tell your supervisor about a problem you found, even if you caused it?"},
+  {c:"Pressure",q:"Describe a time you stayed calm when things went wrong."},
+  {c:"Physical work",q:"This job means climbing stairs and ladders, working outside in heat, cold and rain, and wearing PPE all shift. How do you feel about that?"},
+  {c:"Mechanical",q:"Tell me about something you've fixed, built or taken apart. How did you figure it out?"},
+  {c:"Transferable skills",q:"What from your past jobs, the military or school do you think carries over to plant work?"},
+  {c:"Attention to detail",q:"Tell me about a time catching a small detail made a big difference."},
+  {c:"Questions",q:"If you didn't understand something on the job, what would you do?"},
+  {c:"Goals",q:"Where do you want to be in five years in this industry?"},
+  {c:"Fit",q:"Why should we hire you over someone with more experience?"},
+  {c:"Turnarounds",q:"Would you take a turnaround helper job to get your foot in the door? Why or why not?"},
+  {c:"Tickets",q:"What safety training or tickets do you have, like TWIC, your site safety card or OSHA 10, and what are you working on next?"},
+  {c:"Drug-free",q:"Plants require drug and alcohol testing and background checks. Is there anything we should talk about?"},
+  {c:"Reading",q:"How comfortable are you reading technical manuals, drawings or procedures?"},
+  {c:"Math",q:"Plants use readings like pressure, temperature and flow. How comfortable are you with numbers and logging data?"},
+  {c:"Weather",q:"A storm is coming and the plant needs people to stay on site. How would you handle being asked to ride it out?"},
+  {c:"Fit",q:"What questions do you have for us about the job?"}
+ ],
  dc:[
   {c:"Procedures",q:"Walk me through how you'd do a job using a written method of procedure (MOP). What do you do if a step doesn't match what you see in the field?"},
   {c:"Utility outage",q:"Utility power drops and the generators are supposed to pick up the load. Walk me through your first five minutes."},
@@ -902,6 +937,12 @@ const REGION_Q={
 };
 function exampleFor(rk,tr){
   const R=REGIONS[rk];
+  if(tr==="new") return {name:"Example: Kayla Hebert",headline:"Process Operator Trainee",contact:R.city+" · [phone] · [email]",available:"May 2027",travel:"",schedule:"Rotating 12s, nights OK",
+    summary:"Process technology student finishing an A.A.S. degree, with hands-on training on pumps, compressors and a distillation simulator. Brings 3 years of reliable shift work and a strong safety mindset.",
+    certifications:["TWIC",R.ticket,"OSHA 10","First aid/CPR"].filter((x,i,a)=>a.indexOf(x)===i),turnarounds:[],
+    skills:["Process technology training","Pump & compressor basics","Reading P&IDs","Lockout/tagout (training)","Shift work","Logging readings","Forklift certified"],
+    experience:[{title:"Warehouse Associate",company:"Example Distribution Center",dates:"2023 – Present",bullets:["Worked rotating night shifts with a perfect attendance record.","Followed written safety procedures and completed daily equipment checks on forklifts.","Trained 4 new hires on safety rules and procedures."]}],
+    education:["A.A.S. Process Technology (expected May 2027) — [College]","High school diploma"]};
   if(tr==="dc") return {name:"Example: Travis Broussard",headline:"Critical Facilities Technician · Data Centers",contact:R.city+" · [phone] · [email]",available:"",travel:"",schedule:"",
     summary:"Process operator with 6 years in plant operations, moving into data center critical facilities. Experienced with switching under written procedures, cooling systems, LOTO and 24/7 shift work.",
     certifications:["OSHA 10","TWIC"],turnarounds:[],
@@ -928,8 +969,10 @@ function exampleFor(rk,tr){
 const $=id=>document.getElementById(id);
 const ls={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 let region=REGIONS[ls.get("pr_region")]?ls.get("pr_region"):"LA";
-let track=["ta","dc"].includes(ls.get("pr_track"))?ls.get("pr_track"):"plant";
-const firstQ=()=>track==="dc"
+let track=["ta","dc","new"].includes(ls.get("pr_track"))?ls.get("pr_track"):"plant";
+const firstQ=()=>track==="new"
+  ?`Let's get you into the industry in ${REGIONS[region].name}. What job are you going after? For example: process operator trainee, turnaround helper, apprentice, or I&E tech. And are you in school, finishing a program, or coming from another line of work?`
+  :track==="dc"
   ?`Let's get you ready for data center work in ${REGIONS[region].name}. What job are you going after? For example: critical facilities technician, data center technician, electrical or mechanical tech, or facility operations engineer. Coming from a plant is a big plus.`
   :track==="ta"
   ?`Let's get you on the next outage in ${REGIONS[region].name}. What's your craft, and what position are you going after? For example: pipefitter journeyman, boilermaker helper, scaffold builder, hole watch, or turnaround operator.`
@@ -975,7 +1018,7 @@ function errMsg(e){
   if(e?.detail) return "Something went wrong reaching the AI: "+e.detail;
   return "Something went wrong reaching the AI. Try again.";
 }
-const TRACKNAME={plant:"plant jobs",ta:"turnaround work",dc:"data center jobs"};
+const TRACKNAME={plant:"plant jobs",ta:"turnaround work",dc:"data center jobs",new:"entry-level plant and turnaround jobs"};
 const ctx=()=>`Region: ${REGIONS[region].ctx}\nWork type: ${TRACKNAME[track]}`;
 
 /* ================= REGION UI ================= */
@@ -987,7 +1030,8 @@ function applyContext(resetChat){
   document.querySelectorAll("[data-track]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.track===track)));
   const R=REGIONS[region];
   $("rnote").textContent=R.note+(track==="ta"&&UNION[region]?" Many turnaround crafts here are dispatched through union halls, so the hall list below is worth a call.":"");
-  $("jtitle").textContent=track==="ta"?"Who staffs turnarounds":track==="dc"?"Who runs data centers":"Who's hiring";
+  $("jtitle").textContent=track==="ta"?"Who staffs turnarounds":track==="dc"?"Who runs data centers":track==="new"?"Who hires beginners":"Who's hiring";
+  if(track==="new")$("rnote").textContent+=" New to the industry? Most people get in through a process technology program, a turnaround helper job with a contractor, or a union apprenticeship. Your tickets, training and work habits from other jobs all count.";
   if(track==="dc")$("rnote").textContent+=" Data center operations hire for the same skills as plants: procedures, LOTO, electrical and cooling equipment, and 24/7 shifts. Building data centers instead? Pick Turnarounds & contract for craft jobs.";
   $("jregion").textContent=R.short;
   ls.set("pr_region",region); ls.set("pr_track",track);
@@ -1135,8 +1179,8 @@ async function grade(){
 let fType="All",tailored=null,tbusy=false;
 const LAB={LNG:"LNG",Refining:"Refining",Chemical:"Chemical","Gas processing":"Gas processing",Crafts:"Mechanical crafts",Scaffold:"Scaffold & insulation",Inspection:"Inspection & NDT",Specialty:"Specialty & lift",Safety:"Safety & watch",Union:"Union halls",Hyperscaler:"Cloud company",Colocation:"Data center operator","Facility services":"Facility services"};
 function pool(){
-  const list=EMPLOYERS.filter(e=>e.tr===track&&e.r.includes(region));
-  if(track==="ta"&&UNION[region]){
+  const list=EMPLOYERS.filter(e=>(track==="new"?(e.tr==="plant"||e.tr==="ta"):e.tr===track)&&e.r.includes(region));
+  if((track==="ta"||track==="new")&&UNION[region]){
     const R=REGIONS[region];
     ["Pipefitters (UA)","Boilermakers","Ironworkers","Electricians (IBEW)","Millwrights","Laborers (LiUNA)"].forEach(u=>list.push({n:u+" local hall",tr:"ta",t:["Union"],r:[region],s:"Search for the local covering "+R.name+" plants",u:g(u+" local union hall "+R.name)}));
   }
@@ -1226,7 +1270,7 @@ function saveProgress(){
 function loadProgress(){try{const d=JSON.parse(localStorage.getItem("pr_progress")||"null");return d&&Array.isArray(d.turns)?d:null}catch{return null}}
 function hasWork(d){return !!(d&&(d.resumeData||d.turns.some(t=>t.role==="user")))}
 function applyProgress(d){
-  if(REGIONS[d.region]&&(d.region!==region||(d.track||"plant")!==track)){region=d.region;track=["ta","dc"].includes(d.track)?d.track:"plant";applyContext(false)}
+  if(REGIONS[d.region]&&(d.region!==region||(d.track||"plant")!==track)){region=d.region;track=["ta","dc","new"].includes(d.track)?d.track:"plant";applyContext(false)}
   turns=d.turns.filter(t=>String(t.content||"").trim());if(!turns.length)turns=[{role:"assistant",content:firstQ()}];
   resumeData=d.resumeData||null;shown=d.shown||null;
   progressReady=true;renderLog();
