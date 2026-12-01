@@ -47,6 +47,7 @@ header.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-
 .hero h1{margin:0;font-family:var(--display);font-weight:700;font-size:clamp(44px,8vw,76px);line-height:.95;text-transform:uppercase;letter-spacing:.005em;text-wrap:balance}
 .hero-sub{margin:0;font-size:18px;line-height:1.5;max-width:52ch}
 .hero-cta{display:flex;flex-wrap:wrap;gap:10px}
+@media (max-width:480px){.hero-cta{flex-wrap:nowrap;gap:8px}.hero-cta .btnlink{flex:1 1 auto;padding:0 10px;font-size:15px;white-space:nowrap}}
 .btnlink{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 24px;border-radius:8px;font-weight:600;font-size:16px;text-decoration:none;border:1.5px solid transparent}
 .btnlink.primary{background:var(--accent);color:var(--accent-ink)}
 .btnlink.ghost{color:var(--ink);border-color:var(--line)}
@@ -340,6 +341,7 @@ body{font-size:16px}
       <div class="hero-cta">
         <a class="btnlink primary" href="#app" id="heroStart">Start free</a>
         <a class="btnlink ghost" href="#plans" id="heroPlans">See plans</a>
+        <a class="btnlink ghost" href="/guides/">Guides</a>
       </div>
       <p class="hero-fine">The interview is free. No card needed until you're ready for your finished resume.</p>
     </div>
