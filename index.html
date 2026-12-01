@@ -970,6 +970,7 @@ const $=id=>document.getElementById(id);
 const ls={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 let region=REGIONS[ls.get("pr_region")]?ls.get("pr_region"):"LA";
 let track=["ta","dc","new"].includes(ls.get("pr_track"))?ls.get("pr_track"):"plant";
+try{const qt=new URLSearchParams(location.search).get("track");if(["plant","ta","dc","new"].includes(qt))track=qt}catch{}
 const firstQ=()=>track==="new"
   ?`Let's get you into the industry in ${REGIONS[region].name}. What job are you going after? For example: process operator trainee, turnaround helper, apprentice, or I&E tech. And are you in school, finishing a program, or coming from another line of work?`
   :track==="dc"
