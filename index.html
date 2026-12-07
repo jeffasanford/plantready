@@ -475,11 +475,13 @@ body{font-size:16px}
       <form class="filters" id="lform" style="flex-direction:row;flex-wrap:wrap;align-items:center">
         <label for="lq" class="sr">Search openings</label>
         <input type="text" id="lq" class="field" style="flex:1 1 220px;width:auto" placeholder="Search, e.g. board operator, pipefitter, LNG">
+        <label for="lw" class="sr">Near a city, state or ZIP</label>
+        <input type="text" id="lw" class="field" style="flex:1 1 180px;width:auto" placeholder="Near: city, state or ZIP (optional)" autocomplete="postal-code">
         <button class="ghost" type="submit">Search</button>
       </form>
       <p class="status" id="lstatus" style="padding:0 16px 8px"></p>
       <div class="emps" id="ljobs"></div>
-      <p class="note" style="padding-top:12px">New postings from the last 30 days, refreshed every few hours. Open a posting, copy the full text, and tailor your resume to it. <a href="https://www.adzuna.com" target="_blank" rel="noopener" style="color:inherit">Jobs by Adzuna</a></p>
+      <p class="note" style="padding-top:12px">New postings from the last 30 days, refreshed every few hours. Leave the location blank to see the whole region, or type a city or ZIP to search near you. Open a posting, copy the full text, and tailor your resume to it. <a href="https://www.adzuna.com" target="_blank" rel="noopener" style="color:inherit">Jobs by Adzuna</a></p>
     </section>
     <section class="panel" aria-label="Employers">
       <div class="panel-head"><h2 id="jtitle">Who's hiring</h2><span class="badge" id="jregion"></span></div>
@@ -490,7 +492,7 @@ body{font-size:16px}
         <span class="flabel" id="ecount"></span>
       </div>
       <div class="emps" id="emps"></div>
-      <p class="note" style="padding-top:12px">Open a careers page, copy a posting you like, then tailor your resume to it. Plant names change hands, so confirm the site on the careers page.</p>
+      <p class="note" style="padding-top:12px">Tap See openings to find current postings from that employer in this site. Copy a posting you like, then tailor your resume to it. Plant names change hands, so confirm the site on the careers page.</p>
     </section>
     <section class="panel" aria-label="Tailor my resume">
       <div class="panel-head"><h2>Tailor my resume</h2><span class="badge" id="tbadge">Using example</span></div>
@@ -1039,7 +1041,7 @@ function applyContext(resetChat){
   $("jregion").textContent=R.short;
   ls.set("pr_region",region); ls.set("pr_track",track);
   fType="All"; renderFilters(); renderEmps();
-  if(!$("jobsMode").hidden){$("lq").value="";loadJobs()}
+  if(!$("jobsMode").hidden){$("lq").value="";$("lw").value="";loadJobs()}
   order=shuffled(); qi=0; showQ();
   if(resetChat&&!busy){
     const untouched=!turns.some(t=>t.role==="user");
@@ -1200,7 +1202,7 @@ function renderEmps(){
   const P=pool();
   shownEmps=P.filter(e=>(fType==="All"||e.t.includes(fType))&&(!q||(e.n+" "+e.s).toLowerCase().includes(q)));
   $("ecount").textContent=shownEmps.length+" of "+P.length+(track==="ta"?" contractors":track==="dc"?" companies":" employers")+" in "+REGIONS[region].name;
-  $("emps").innerHTML=shownEmps.length?shownEmps.map((e,i)=>`<div class="emp"><div class="emp-info"><h3>${esc(e.n)}</h3><p>${esc(e.s)}</p><div class="chips" style="margin-top:6px">${e.t.map(t=>`<span class="chip">${esc(LAB[t]||t)}</span>`).join("")}</div></div><div class="emp-act"><a class="btn" href="${e.u}" target="_blank" rel="noopener">${e.t.includes("Union")?"Find hall ↗":"Careers ↗"}</a><button class="ghost" type="button" data-emp="${i}">Tailor for this</button></div></div>`).join(""):`<p class="note" style="padding:16px">No matches. Try another filter or search.</p>`;
+  $("emps").innerHTML=shownEmps.length?shownEmps.map((e,i)=>`<div class="emp"><div class="emp-info"><h3>${esc(e.n)}</h3><p>${esc(e.s)}</p><div class="chips" style="margin-top:6px">${e.t.map(t=>`<span class="chip">${esc(LAB[t]||t)}</span>`).join("")}</div></div><div class="emp-act">${e.t.includes("Union")?`<a class="btn" href="${e.u}" target="_blank" rel="noopener">Find hall ↗</a>`:`<button class="btn" type="button" data-open="${i}">See openings</button>`}<button class="ghost" type="button" data-emp="${i}">Tailor for this</button></div></div>`).join(""):`<p class="note" style="padding:16px">No matches. Try another filter or search.</p>`;
 }
 $("esearch").addEventListener("input",renderEmps);
 
@@ -1211,17 +1213,17 @@ const money=n=>"$"+Math.round(n).toLocaleString();
 function payText(s){if(!s)return"";const lo=s.min,hi=s.max;const f=v=>v<1000?money(v)+"/hr":money(v)+"/yr";return lo&&hi&&lo!==hi?f(lo)+" – "+f(hi):f(lo||hi)}
 async function loadJobs(force){
   if(liveOff)return;
-  const q=$("lq").value.trim();const key=region+"|"+track+"|"+q;
+  const q=$("lq").value.trim(),near=$("lw").value.trim();const key=region+"|"+track+"|"+q+"|"+near;
   if(!force&&key===liveKey)return;liveKey=key;
-  $("lregion").textContent=REGIONS[region].short;$("lstatus").textContent="Loading new postings…";$("ljobs").innerHTML="";
+  $("lregion").textContent=near||REGIONS[region].short;$("lstatus").textContent="Loading new postings…";$("ljobs").innerHTML="";
   try{
-    const r=await fetch(`/api/jobs?region=${region}&track=${track}&q=${encodeURIComponent(q)}`);
+    const r=await fetch(`/api/jobs?region=${region}&track=${track}&q=${encodeURIComponent(q)}&where=${encodeURIComponent(near)}`);
     const j=await r.json();
     if(j.code==="not_configured"){liveOff=true;$("livePanel").hidden=true;return}
     $("livePanel").hidden=false;
     if(key!==liveKey)return;
     liveJobs=j.jobs||[];
-    $("lstatus").textContent=liveJobs.length?`${liveJobs.length} postings in ${REGIONS[region].name}`:"No new postings found. Try a different search or region.";
+    $("lstatus").textContent=liveJobs.length?`${liveJobs.length} posting${liveJobs.length===1?"":"s"} ${near?"near "+near:"in "+REGIONS[region].name}${q?" for “"+q+"”":""}`:"No new postings found. Try a different search, a nearby city or a wider region.";
     $("ljobs").innerHTML=liveJobs.map((x,i)=>`<div class="emp ljob"><div class="emp-info"><h3>${esc(x.title)}</h3><p>${esc([x.company,x.location].filter(Boolean).join(" · "))}</p><p class="meta">Posted ${esc(ago(x.created))}${x.salary?` · <span class="pay">${esc(payText(x.salary))}</span>`:""}</p></div><div class="emp-act"><a class="btn" href="${esc(x.url)}" target="_blank" rel="noopener nofollow">View posting ↗</a><button class="ghost" type="button" data-ljob="${i}">Tailor for this</button></div></div>`).join("");
   }catch{$("lstatus").textContent="Couldn't load postings right now. The employer list below still works."}
 }
@@ -1232,7 +1234,12 @@ $("ljobs").addEventListener("click",e=>{
   $("tpost").value=`${x.title}${x.company?" at "+x.company:""}${x.location?" ("+x.location+")":""}\n\n${x.snippet}\n\n[For the best match, open the posting and paste the full text here.]`;
   $("tpost").focus();$("tpost").scrollIntoView({block:"center"});
 });
-$("emps").addEventListener("click",ev=>{const b=ev.target.closest("button[data-emp]");if(!b)return;$("temp").value=shownEmps[+b.dataset.emp].n;$("tpost").focus();$("tpost").scrollIntoView({block:"center"})});
+$("emps").addEventListener("click",ev=>{
+  const o=ev.target.closest("button[data-open]");
+  if(o){const e=shownEmps[+o.dataset.open];
+    if(liveOff){window.open(e.u,"_blank","noopener");return}
+    $("lq").value=e.n.replace(/\s*\(.*\)\s*$/,"");loadJobs(true);$("livePanel").hidden=false;$("livePanel").scrollIntoView({block:"start",behavior:"smooth"});return}
+  const b=ev.target.closest("button[data-emp]");if(!b)return;$("temp").value=shownEmps[+b.dataset.emp].n;$("tpost").focus();$("tpost").scrollIntoView({block:"center"})});
 function setT(m){const s=$("tstatus");s.textContent=m||"";s.hidden=!m}
 async function tailor(){
   if(tbusy)return;

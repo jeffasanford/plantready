@@ -31,13 +31,16 @@ export default async function handler(req, res) {
   const region = WHERE[req.query.region] ? req.query.region : "LA";
   const track = SEARCH[req.query.track] ? req.query.track : "plant";
   const q = String(req.query.q || "").slice(0, 60).trim();
+  // Optional: a city, state or ZIP the visitor typed. When set it replaces the region's preset towns.
+  const near = String(req.query.where || "").replace(/[^\w\s,.'-]/g, "").slice(0, 60).trim();
 
   const params = q ? { what: q } : SEARCH[track];
   try {
-    const lists = await Promise.all(WHERE[region].map(async where => {
+    const places = near ? [near] : WHERE[region];
+    const lists = await Promise.all(places.map(async where => {
       const u = new URL("https://api.adzuna.com/v1/api/jobs/us/search/1");
       Object.entries({ app_id: id, app_key: key, results_per_page: "20", max_days_old: "30", sort_by: "date",
-        where, distance: "60", "content-type": "application/json", ...params }).forEach(([k, v]) => u.searchParams.set(k, v));
+        where, distance: near ? "50" : "60", "content-type": "application/json", ...params }).forEach(([k, v]) => u.searchParams.set(k, v));
       const r = await fetch(u);
       if (!r.ok) { console.error("Adzuna", r.status, (await r.text()).slice(0, 300)); return []; }
       return (await r.json()).results || [];
@@ -60,7 +63,7 @@ export default async function handler(req, res) {
       .sort((a, b) => new Date(b.created) - new Date(a.created))
       .slice(0, 40);
     res.setHeader("Cache-Control", "s-maxage=21600, stale-while-revalidate=86400");
-    res.status(200).json({ jobs, region, track, q });
+    res.status(200).json({ jobs, region, track, q, where: near });
   } catch (e) {
     console.error(e);
     res.status(502).json({ code: "error", jobs: [] });
