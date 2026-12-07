@@ -1219,7 +1219,7 @@ async function loadJobs(force){
   try{
     const r=await fetch(`/api/jobs?region=${region}&track=${track}&q=${encodeURIComponent(q)}&where=${encodeURIComponent(near)}`);
     const j=await r.json();
-    if(j.code==="not_configured"){liveOff=true;$("livePanel").hidden=true;return}
+    if(j.code==="not_configured"){liveOff=true;$("livePanel").hidden=false;$("lstatus").textContent="Live job listings are being set up. Check back soon.";$("ljobs").innerHTML="";return}
     $("livePanel").hidden=false;
     if(key!==liveKey)return;
     liveJobs=j.jobs||[];
@@ -1237,7 +1237,7 @@ $("ljobs").addEventListener("click",e=>{
 $("emps").addEventListener("click",ev=>{
   const o=ev.target.closest("button[data-open]");
   if(o){const e=shownEmps[+o.dataset.open];
-    if(liveOff){window.open(e.u,"_blank","noopener");return}
+    if(liveOff){$("livePanel").hidden=false;$("livePanel").scrollIntoView({block:"start",behavior:"smooth"});return}
     $("lq").value=e.n.replace(/\s*\(.*\)\s*$/,"");loadJobs(true);$("livePanel").hidden=false;$("livePanel").scrollIntoView({block:"start",behavior:"smooth"});return}
   const b=ev.target.closest("button[data-emp]");if(!b)return;$("temp").value=shownEmps[+b.dataset.emp].n;$("tpost").focus();$("tpost").scrollIntoView({block:"center"})});
 function setT(m){const s=$("tstatus");s.textContent=m||"";s.hidden=!m}
