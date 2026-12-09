@@ -1,0 +1,28 @@
+name: Daily site check
+# Runs once a day. If anything below fails, GitHub emails the repo owner.
+on:
+  schedule:
+    - cron: "17 12 * * *"   # about 6:17 a.m. Central
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Homepage loads
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 https://www.plantready.net/)
+          echo "Homepage: $code"; test "$code" = "200"
+      - name: AI answers
+        run: |
+          out=$(curl -s --max-time 60 -w "\n%{http_code}" -X POST https://www.plantready.net/api/ai \
+            -H "content-type: application/json" \
+            -d '{"task":"ask","region":"LA","track":"plant","turns":[{"role":"user","content":"Outside operator, three years."}]}')
+          code=$(echo "$out" | tail -1); body=$(echo "$out" | sed '$d')
+          echo "AI: $code"; echo "$body" | head -c 300; echo
+          test "$code" = "200"
+          echo "$body" | grep -q '"result"'
+      - name: Payment settings load
+        run: |
+          out=$(curl -s --max-time 20 https://www.plantready.net/api/config)
+          echo "$out" | head -c 300; echo
+          echo "$out" | grep -q '"aiReady":true'
