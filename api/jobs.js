@@ -45,11 +45,17 @@ const TITLE = {
 };
 const STRONG = /\b(process|refin|chemical|petro|lng|control room|board operator|plant)/i;
 const PLANTY = /\b(process|plant|refin|chemical|petro|lng|gas|board|control room|field|outside|production|utilit|power|water|wastewater|pipeline|compressor|terminal|operations)\b/i;
+// Hospitals, labs, factories-on-a-machine and other work that shares the word "operator" or "technician".
+const OFFTRADE = /\b(sterile|surgical|medical|clinic|hospital|patient|pharmacy|laboratory send|lab send|telecom|election|paratransit|transit|bus\b|sensor|cnc|router|pallet|scale operator|meter read|supply chain|allied|propulsion|machine operator|assembly|tool ?& ?die|automotive|express maintenance|quality technician|sewing|print|press operator|tunnel|peeler|roto|mold)\b/i;
+const OFFCO = /\b(ochsner|methodist|providence|health|clinic|hospital|medical|toyota|serco|transdev|state of louisiana|city of)\b/i;
+// Real plant words in the title push a job to the top of the list.
+const RANK = /\b(process|chemical|control room|board|refin|lng|petro|field operator|outside operator|terminal|plant operator|production operator|operator trainee|apprentice)\b/i;
 const keep = (j, track, q, region, near) => {
   const t = j.title;
   if (!near) { const st = (j.area || [])[1]; if (st && !STATES[region].includes(st)) return false; }
   if (q) return q.toLowerCase().split(/\s+/).filter(Boolean).some(w => t.toLowerCase().includes(w)) && !JUNK.test(t);
   if (JUNK.test(t) || !TITLE[track].test(t)) return false;
+  if ((track === "plant" || track === "new") && (OFFTRADE.test(t) || OFFCO.test(j.company || ""))) return false;
   if (track === "plant") return PLANTY.test(t) || STRONG.test(j.snippet || "");
   if (track === "dc") return /data cent|critical/i.test(t + " " + (j.company || "") + " " + (j.snippet || ""));
   return true;
@@ -97,7 +103,7 @@ export default async function handler(req, res) {
       }))
       .filter(j => j.title && j.url && keep(j, track, q, region, near))
       .map(({ area, ...j }) => j)
-      .sort((a, b) => new Date(b.created) - new Date(a.created))
+      .sort((a, b) => (RANK.test(b.title) - RANK.test(a.title)) || (new Date(b.created) - new Date(a.created)))
       .slice(0, 40);
     if (!jobs.length && fails.length === calls.length) {
       // Every Adzuna request failed: say so, and don't cache the failure.
