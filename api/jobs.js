@@ -76,7 +76,8 @@ export default async function handler(req, res) {
   // Optional: a city, state or ZIP the visitor typed. When set it replaces the region's preset towns.
   const near = String(req.query.where || "").replace(/[^\w\s,.'-]/g, "").slice(0, 60).trim();
 
-  const sets = q ? [{ what: q }] : SEARCH[track];
+  // Typed search: one pass over the whole posting (finds companies), one over job titles only (finds more of that job).
+  const sets = q ? [{ what: q }, { title_only: q }] : SEARCH[track];
   try {
     const places = near ? [near] : WHERE[region];
     const fails = [];
