@@ -36,7 +36,7 @@ const STATES = {
   CA: ["California"], PNW: ["Washington"], MSAL: ["Mississippi", "Alabama"],
   EC: ["New Jersey", "Pennsylvania", "Delaware", "Maryland", "Georgia"]
 };
-const JUNK = /\b(cdl|truck|driver|owner operator|forklift|reach truck|loader|car wash|restaurant|crew member|cashier|retail|store|nurse|rn\b|lpn|dental|physician|pharmac|therapist|teacher|instructor|sales|recruit|software|developer|sap\b|c\+\+|java|marketing|account|call center|customer service|pilot|massage|caregiver|cook|server|barista|crane)\b/i;
+const JUNK = /\b(truck|driver|owner operators?|otr|cdla?|forklift|reach truck|loader|car wash|restaurant|crew member|cashier|retail|store|nurse|rn\b|lpn|dental|physician|pharmac|therapist|teacher|instructor|sales|recruit|software|developer|sap\b|c\+\+|java|marketing|account|call center|customer service|pilot|massage|caregiver|cook|server|barista|crane)\b/i;
 const TITLE = {
   plant: /\b(operator|technician|tech)\b/i,
   ta: /\b(pipefitter|pipe fitter|fitter|boilermaker|millwright|scaffold|insulator|rigger|welder|helper|fire ?watch|hole ?watch|turnaround|shutdown|outage|craft|ironworker|electrician|instrument|i&e|foreman|mechanic)/i,
