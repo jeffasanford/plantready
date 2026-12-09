@@ -22,6 +22,31 @@ const SEARCH = {
   dc:    { what: "data center", what_or: "technician facilities critical operations engineer electrician mechanical", what_exclude: "sales software developer analyst recruiter" }
 };
 
+// Adzuna matches keywords anywhere in a listing, so we also check each job's title and state ourselves.
+const STATES = {
+  LA: ["Louisiana"], TXG: ["Texas"], PER: ["Texas", "New Mexico"], MC: ["Oklahoma", "Kansas"],
+  OV: ["Pennsylvania", "Ohio", "West Virginia"], GL: ["Illinois", "Indiana", "Ohio", "Michigan"],
+  CA: ["California"], PNW: ["Washington"], MSAL: ["Mississippi", "Alabama"],
+  EC: ["New Jersey", "Pennsylvania", "Delaware", "Maryland", "Georgia"]
+};
+const JUNK = /\b(cdl|truck|driver|owner operator|forklift|reach truck|loader|car wash|restaurant|crew member|cashier|retail|store|nurse|rn\b|lpn|dental|physician|pharmac|therapist|teacher|instructor|sales|recruit|software|developer|sap\b|c\+\+|java|marketing|account|call center|customer service|pilot|massage|caregiver|cook|server|barista|crane)\b/i;
+const TITLE = {
+  plant: /\b(operator|technician|tech)\b/i,
+  ta: /\b(pipefitter|pipe fitter|fitter|boilermaker|millwright|scaffold|insulator|rigger|welder|helper|fire ?watch|hole ?watch|turnaround|shutdown|outage|craft|ironworker|electrician|instrument|i&e|foreman|mechanic)/i,
+  new: /\b(trainee|helper|apprentice|entry|junior|operator|technician|laborer|fire ?watch|hole ?watch)\b/i,
+  dc: /\b(data cent|critical|facilit|electric|mechanical|hvac|chiller|controls|bms|technician|operator|engineer)/i
+};
+const PLANTY = /\b(process|plant|refin|chemical|petro|lng|gas|board|control room|field|outside|production|utilit|power|water|wastewater|pipeline|compressor|terminal|operations)\b/i;
+const keep = (j, track, q, region, near) => {
+  const t = j.title;
+  if (!near) { const st = (j.area || [])[1]; if (st && !STATES[region].includes(st)) return false; }
+  if (q) return q.toLowerCase().split(/\s+/).filter(Boolean).some(w => t.toLowerCase().includes(w)) && !JUNK.test(t);
+  if (JUNK.test(t) || !TITLE[track].test(t)) return false;
+  if (track === "plant") return PLANTY.test(t) || PLANTY.test(j.snippet || "");
+  if (track === "dc") return /data cent|critical/i.test(t + " " + (j.company || "") + " " + (j.snippet || ""));
+  return true;
+};
+
 const clean = s => String(s || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
 
 export default async function handler(req, res) {
@@ -40,7 +65,7 @@ export default async function handler(req, res) {
     const fails = [];
     const lists = await Promise.all(places.map(async where => {
       const u = new URL("https://api.adzuna.com/v1/api/jobs/us/search/1");
-      Object.entries({ app_id: id, app_key: key, results_per_page: "20", max_days_old: "30", sort_by: "date",
+      Object.entries({ app_id: id, app_key: key, results_per_page: "50", max_days_old: "30", sort_by: "date",
         where, distance: near ? "50" : "60", "content-type": "application/json", ...params }).forEach(([k, v]) => u.searchParams.set(k, v));
       const r = await fetch(u);
       if (!r.ok) { const t = (await r.text()).slice(0, 300); console.error("Adzuna", r.status, t); fails.push({ status: r.status, detail: t.replace(/app_(id|key)=[^&\s"]+/g, "") }); return []; }
@@ -54,13 +79,15 @@ export default async function handler(req, res) {
         title: clean(j.title),
         company: clean(j.company?.display_name),
         location: clean(j.location?.display_name),
+        area: j.location?.area || [],
         created: j.created,
         url: j.redirect_url,
         snippet: clean(j.description).slice(0, 600),
         salary: j.salary_is_predicted === "1" || j.salary_is_predicted === 1 ? null
           : (j.salary_min || j.salary_max) ? { min: j.salary_min, max: j.salary_max } : null
       }))
-      .filter(j => j.title && j.url)
+      .filter(j => j.title && j.url && keep(j, track, q, region, near))
+      .map(({ area, ...j }) => j)
       .sort((a, b) => new Date(b.created) - new Date(a.created))
       .slice(0, 40);
     if (!jobs.length && fails.length === places.length) {
