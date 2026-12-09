@@ -53,7 +53,10 @@ const RANK = /\b(process|chemical|control room|board|refin|lng|petro|field opera
 const keep = (j, track, q, region, near) => {
   const t = j.title;
   if (!near) { const st = (j.area || [])[1]; if (st && !STATES[region].includes(st)) return false; }
-  if (q) return q.toLowerCase().split(/\s+/).filter(Boolean).some(w => t.toLowerCase().includes(w)) && !JUNK.test(t);
+  // A typed search can be a job title ("process operator") or a company ("Turner Industries"):
+  // every word must show up in the job title or the company name.
+  if (q) { const hay = (t + " " + (j.company || "")).toLowerCase();
+    return q.toLowerCase().split(/\s+/).filter(w => w.length > 1).every(w => hay.includes(w)) && !JUNK.test(t); }
   if (JUNK.test(t) || !TITLE[track].test(t)) return false;
   if ((track === "plant" || track === "new") && (OFFTRADE.test(t) || OFFCO.test(j.company || ""))) return false;
   if (track === "plant") return PLANTY.test(t) || STRONG.test(j.snippet || "");
