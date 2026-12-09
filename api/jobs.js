@@ -15,11 +15,18 @@ const WHERE = {
   EC: ["Linden, New Jersey", "Philadelphia, Pennsylvania", "Wilmington, Delaware", "Baltimore, Maryland", "Savannah, Georgia"]
 };
 
+// Each work type runs one or more Adzuna searches per town; results are merged, then filtered below.
 const SEARCH = {
-  plant: { what: "operator", what_or: "process refinery chemical plant lng petrochemical field board gas", what_exclude: "forklift cnc machine truck excavator call center" },
-  ta:    { what_or: "turnaround shutdown outage pipefitter boilermaker millwright scaffold insulator rigger", what_exclude: "retail restaurant nurse sales store" },
-  new:   { what_or: "operator trainee helper apprentice", what_exclude: "senior lead manager supervisor engineer retail restaurant nurse sales store pharmacy medical dental veterinary teacher customer" },
-  dc:    { what: "data center", what_or: "technician facilities critical operations engineer electrician mechanical", what_exclude: "sales software developer analyst recruiter" }
+  plant: [
+    { title_only: "operator", what_or: "process refinery chemical plant lng petrochemical gas pipeline terminal utilities", what_exclude: "forklift truck cdl crane loader" },
+    { title_only: "technician", what_or: "process refinery chemical petrochemical lng", what_exclude: "hvac automotive pharmacy dental" }
+  ],
+  ta:    [{ what_or: "turnaround shutdown outage pipefitter boilermaker millwright scaffold insulator rigger", what_exclude: "retail restaurant nurse sales store" }],
+  new:   [
+    { what_or: "operator trainee helper apprentice", what_exclude: "senior lead manager supervisor engineer retail restaurant nurse sales store pharmacy medical dental veterinary teacher customer" },
+    { title_only: "operator", what_or: "process refinery chemical plant lng petrochemical", what_exclude: "senior lead forklift truck cdl crane" }
+  ],
+  dc:    [{ what: "data center", what_or: "technician facilities critical operations engineer electrician mechanical", what_exclude: "sales software developer analyst recruiter" }]
 };
 
 // Adzuna matches keywords anywhere in a listing, so we also check each job's title and state ourselves.
@@ -36,13 +43,14 @@ const TITLE = {
   new: /\b(trainee|helper|apprentice|entry|junior|operator|technician|laborer|fire ?watch|hole ?watch)\b/i,
   dc: /\b(data cent|critical|facilit|electric|mechanical|hvac|chiller|controls|bms|technician|operator|engineer)/i
 };
+const STRONG = /\b(process|refin|chemical|petro|lng|control room|board operator|plant)/i;
 const PLANTY = /\b(process|plant|refin|chemical|petro|lng|gas|board|control room|field|outside|production|utilit|power|water|wastewater|pipeline|compressor|terminal|operations)\b/i;
 const keep = (j, track, q, region, near) => {
   const t = j.title;
   if (!near) { const st = (j.area || [])[1]; if (st && !STATES[region].includes(st)) return false; }
   if (q) return q.toLowerCase().split(/\s+/).filter(Boolean).some(w => t.toLowerCase().includes(w)) && !JUNK.test(t);
   if (JUNK.test(t) || !TITLE[track].test(t)) return false;
-  if (track === "plant") return PLANTY.test(t) || PLANTY.test(j.snippet || "");
+  if (track === "plant") return PLANTY.test(t) || STRONG.test(j.snippet || "");
   if (track === "dc") return /data cent|critical/i.test(t + " " + (j.company || "") + " " + (j.snippet || ""));
   return true;
 };
@@ -59,11 +67,12 @@ export default async function handler(req, res) {
   // Optional: a city, state or ZIP the visitor typed. When set it replaces the region's preset towns.
   const near = String(req.query.where || "").replace(/[^\w\s,.'-]/g, "").slice(0, 60).trim();
 
-  const params = q ? { what: q } : SEARCH[track];
+  const sets = q ? [{ what: q }] : SEARCH[track];
   try {
     const places = near ? [near] : WHERE[region];
     const fails = [];
-    const lists = await Promise.all(places.map(async where => {
+    const calls = places.flatMap(where => sets.map(params => ({ where, params })));
+    const lists = await Promise.all(calls.map(async ({ where, params }) => {
       const u = new URL("https://api.adzuna.com/v1/api/jobs/us/search/1");
       Object.entries({ app_id: id, app_key: key, results_per_page: "50", max_days_old: "30", sort_by: "date",
         where, distance: near ? "50" : "60", "content-type": "application/json", ...params }).forEach(([k, v]) => u.searchParams.set(k, v));
@@ -90,7 +99,7 @@ export default async function handler(req, res) {
       .map(({ area, ...j }) => j)
       .sort((a, b) => new Date(b.created) - new Date(a.created))
       .slice(0, 40);
-    if (!jobs.length && fails.length === places.length) {
+    if (!jobs.length && fails.length === calls.length) {
       // Every Adzuna request failed: say so, and don't cache the failure.
       res.setHeader("Cache-Control", "no-store");
       return res.status(502).json({ code: "upstream", status: fails[0].status, detail: fails[0].detail.slice(0, 200), jobs: [] });
