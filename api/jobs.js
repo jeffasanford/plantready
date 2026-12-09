@@ -37,12 +37,13 @@ export default async function handler(req, res) {
   const params = q ? { what: q } : SEARCH[track];
   try {
     const places = near ? [near] : WHERE[region];
+    const fails = [];
     const lists = await Promise.all(places.map(async where => {
       const u = new URL("https://api.adzuna.com/v1/api/jobs/us/search/1");
       Object.entries({ app_id: id, app_key: key, results_per_page: "20", max_days_old: "30", sort_by: "date",
         where, distance: near ? "50" : "60", "content-type": "application/json", ...params }).forEach(([k, v]) => u.searchParams.set(k, v));
       const r = await fetch(u);
-      if (!r.ok) { console.error("Adzuna", r.status, (await r.text()).slice(0, 300)); return []; }
+      if (!r.ok) { const t = (await r.text()).slice(0, 300); console.error("Adzuna", r.status, t); fails.push({ status: r.status, detail: t.replace(/app_(id|key)=[^&\s"]+/g, "") }); return []; }
       return (await r.json()).results || [];
     }));
     const seen = new Set();
@@ -62,7 +63,13 @@ export default async function handler(req, res) {
       .filter(j => j.title && j.url)
       .sort((a, b) => new Date(b.created) - new Date(a.created))
       .slice(0, 40);
-    res.setHeader("Cache-Control", "s-maxage=21600, stale-while-revalidate=86400");
+    if (!jobs.length && fails.length === places.length) {
+      // Every Adzuna request failed: say so, and don't cache the failure.
+      res.setHeader("Cache-Control", "no-store");
+      return res.status(502).json({ code: "upstream", status: fails[0].status, detail: fails[0].detail.slice(0, 200), jobs: [] });
+    }
+    // Cache good results for 6 hours; an empty list only for 10 minutes so it can recover quickly.
+    res.setHeader("Cache-Control", jobs.length ? "s-maxage=21600, stale-while-revalidate=86400" : "s-maxage=600");
     res.status(200).json({ jobs, region, track, q, where: near });
   } catch (e) {
     console.error(e);
